@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Flipkart Delivery Income Tracker</title>
+  <meta name="theme-color" content="#2874F0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Flipkart Tracker" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            fkblue: '#2874F0',
+            fkdark: '#1C5EC9',
+            fkyellow: '#FFE500',
+            fkamber: '#F59E0B'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans min-h-screen pb-24 transition-colors duration-200">
+
+  <!-- Top App Header -->
+  <header class="sticky top-0 z-30 bg-fkblue dark:bg-slate-900 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-fkyellow text-fkblue flex items-center justify-center shrink-0 shadow-sm font-extrabold text-lg">
+          F
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold leading-tight truncate">Flipkart Delivery Tracker</h1>
+          <p class="text-[11px] text-blue-100 dark:text-slate-400 leading-tight truncate">Roz ka Income, Multiple Spends & Profit</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnCopySummaryTop" type="button" title="Copy WhatsApp Summary" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition flex items-center gap-1.5 text-xs font-semibold">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Share</span>
+        </button>
+        <button id="btnThemeToggle" type="button" title="Toggle Dark Mode" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition">
+          <i data-lucide="moon" class="w-4 h-4" id="themeIcon"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop/Tablet Top Tabs -->
+    <nav class="hidden sm:block bg-fkdark/80 dark:bg-slate-900/90 border-t border-white/10">
+      <div class="max-w-3xl mx-auto px-4 flex gap-1">
+        <button type="button" data-tab="today" class="nav-tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-fkyellow text-white flex items-center gap-2">
+          <i data-lucide="calendar-check" class="w-4 h-4"></i> Aaj ki Entry
+        </button>
+        <button type="button" data-tab="history" class="nav-tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-blue-100 hover:text-white flex items-center gap-2">
+          <i data-lucide="list" class="w-4 h-4"></i> History
+        </button>
+        <button type="button" data-tab="summary" class="nav-tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-blue-100 hover:text-white flex items-center gap-2">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Summary & Backup
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+
+    <!-- TAB 1: TODAY / DAILY ENTRY -->
+    <section id="tab-today" class="tab-panel active space-y-4">
+
+      <!-- Date Bar -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-2.5 shadow-sm border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+        <button id="btnPrevDay" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition" aria-label="Previous day">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-center gap-2 flex-1 justify-center">
+          <input id="activeDateInput" type="date" class="bg-transparent font-bold text-sm sm:text-base text-center focus:outline-none cursor-pointer dark:text-white" />
+          <button id="btnGoToday" type="button" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-900/40 text-fkblue dark:text-blue-300 hover:bg-blue-100 transition">
+            Today
+          </button>
+        </div>
+        <button id="btnNextDay" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition" aria-label="Next day">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Daily KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+        <div class="col-span-2 sm:col-span-1 bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl p-3.5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-emerald-50">Net Profit</span>
+            <i data-lucide="wallet" class="w-4 h-4 text-emerald-100"></i>
+          </div>
+          <div id="kpiDayProfit" class="text-2xl sm:text-xl font-extrabold mt-1 tracking-tight">₹0</div>
+          <div id="kpiDayMargin" class="text-[11px] text-emerald-100 mt-0.5">0% bachhat</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Income</span>
+            <i data-lucide="trending-up" class="w-4 h-4 text-emerald-500"></i>
+          </div>
+          <div id="kpiDayIncome" class="text-lg sm:text-xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">₹0</div>
+          <div id="kpiDayIncomeBreak" class="text-[10px] text-slate-400 truncate mt-0.5">Base + Tip</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Spend</span>
+            <i data-lucide="trending-down" class="w-4 h-4 text-rose-500"></i>
+          </div>
+          <div id="kpiDaySpend" class="text-lg sm:text-xl font-bold mt-1 text-rose-600 dark:text-rose-400">₹0</div>
+          <div id="kpiDaySpendCount" class="text-[10px] text-slate-400 mt-0.5">0 entries</div>
+        </div>
+        <div class="col-span-2 sm:col-span-1 bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 flex sm:flex-col items-center sm:items-stretch justify-between">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Orders</span>
+              <i data-lucide="package" class="w-3.5 h-3.5 text-fkblue"></i>
+            </div>
+            <div id="kpiDayOrders" class="text-lg sm:text-xl font-bold mt-0.5 text-fkblue dark:text-blue-400">0</div>
+          </div>
+          <div id="kpiDayPerOrder" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg sm:mt-1 sm:text-center">
+            Avg ₹0 / order
+          </div>
+        </div>
+      </div>
+
+      <!-- Income Entry Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <i data-lucide="indian-rupee" class="w-4 h-4"></i>
+            </span>
+            Flipkart Income & Orders
+          </h2>
+          <span id="incomeSavedBadge" class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 hidden">Auto-saved</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- Orders -->
+          <div>
+            <label for="inputOrders" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Orders Delivered</label>
+            <div class="flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 overflow-hidden">
+              <button type="button" data-step="-1" class="order-step px-3 py-2.5 text-lg font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95">−</button>
+              <input id="inputOrders" type="number" min="0" inputmode="numeric" placeholder="0" class="w-full bg-transparent text-center font-bold text-base focus:outline-none" />
+              <button type="button" data-step="1" class="order-step px-3 py-2.5 text-lg font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95">+</button>
+            </div>
+          </div>
+
+          <!-- Base Delivery Income -->
+          <div>
+            <label for="inputDeliveryIncome" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Delivery Income (₹)</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>
+              <input id="inputDeliveryIncome" type="number" min="0" step="any" inputmode="decimal" placeholder="0" class="w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-base focus:outline-none focus:ring-2 focus:ring-fkblue/40" />
+            </div>
+            <div class="flex gap-1.5 mt-1.5">
+              <button type="button" data-target="deliveryIncome" data-add="100" class="quick-add-income text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100">+₹100</button>
+              <button type="button" data-target="deliveryIncome" data-add="200" class="quick-add-income text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100">+₹200</button>
+              <button type="button" data-target="deliveryIncome" data-add="500" class="quick-add-income text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100">+₹500</button>
+            </div>
+          </div>
+
+          <!-- Incentive / Tip -->
+          <div>
+            <label for="inputIncentive" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Incentive / Tip (₹)</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>
+              <input id="inputIncentive" type="number" min="0" step="any" inputmode="decimal" placeholder="0" class="w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-base focus:outline-none focus:ring-2 focus:ring-fkblue/40" />
+            </div>
+            <div class="flex gap-1.5 mt-1.5">
+              <button type="button" data-target="incentive" data-add="20" class="quick-add-income text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-100">+₹20</button>
+              <button type="button" data-target="incentive" data-add="50" class="quick-add-income text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-100">+₹50</button>
+              <button type="button" data-target="incentive" data-add="100" class="quick-add-income text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 hover:bg-amber-100">+₹100</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Multiple Spend Quick-Add Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800">
+        <h2 class="text-sm font-bold flex items-center gap-2 mb-3">
+          <span class="w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          </span>
+          Add Spend (Multiple Kharche)
+        </h2>
+
+        <!-- Category Chips -->
+        <div id="categoryChips" class="flex flex-wrap gap-1.5 mb-3"></div>
+
+        <!-- Amount + Note + Add -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-4 relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>
+            <input id="inputSpendAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="Amount dalo" class="w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-base focus:outline-none focus:ring-2 focus:ring-rose-500/40" />
+          </div>
+          <div class="sm:col-span-5">
+            <input id="inputSpendNote" type="text" placeholder="Note (optional: pump, chai, puncture)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/40" />
+          </div>
+          <button id="btnAddSpend" type="button" class="sm:col-span-3 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold text-sm py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Spend
+          </button>
+        </div>
+
+        <!-- Quick Amount Pills -->
+        <div class="flex flex-wrap gap-1.5 mt-2.5 items-center">
+          <span class="text-[10px] font-semibold text-slate-400 mr-1">Quick:</span>
+          <button type="button" data-amt="20" class="quick-spend-amt text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-900/30 hover:text-rose-600 transition">₹20</button>
+          <button type="button" data-amt="50" class="quick-spend-amt text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-900/30 hover:text-rose-600 transition">₹50</button>
+          <button type="button" data-amt="100" class="quick-spend-amt text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-900/30 hover:text-rose-600 transition">₹100</button>
+          <button type="button" data-amt="200" class="quick-spend-amt text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-900/30 hover:text-rose-600 transition">₹200</button>
+          <button type="button" data-amt="500" class="quick-spend-amt text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-900/30 hover:text-rose-600 transition">₹500</button>
+        </div>
+      </div>
+
+      <!-- Today's Spend List -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-sm font-bold flex items-center gap-2">
+            <i data-lucide="receipt" class="w-4 h-4 text-fkblue"></i>
+            Is Din ke Spends
+          </h2>
+          <span id="todaySpendListTotal" class="text-xs font-bold text-rose-600 dark:text-rose-400">₹0</span>
+        </div>
+        <div id="todaySpendList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: HISTORY -->
+    <section id="tab-history" class="tab-panel space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold">Roz ka Hisaab (History)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Kisi bhi din par tap karke us din ki entry edit karo.</p>
+        </div>
+        <div class="flex gap-2">
+          <select id="historyMonthFilter" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold focus:outline-none">
+            <option value="all">All Months</option>
+          </select>
+          <input id="historySearch" type="text" placeholder="Search note/category..." class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none w-40 sm:w-44" />
+        </div>
+      </div>
+
+      <!-- Filtered Totals Strip -->
+      <div id="historySummaryStrip" class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-emerald-50 dark:bg-emerald-900/20 rounded-xl p-2.5 border border-emerald-100 dark:border-emerald-900/40">
+          <div class="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">Total Income</div>
+          <div id="histTotalIncome" class="text-sm font-extrabold text-emerald-700 dark:text-emerald-400">₹0</div>
+        </div>
+        <div class="bg-rose-50 dark:bg-rose-900/20 rounded-xl p-2.5 border border-rose-100 dark:border-rose-900/40">
+          <div class="text-[10px] font-semibold text-rose-700 dark:text-rose-300">Total Spend</div>
+          <div id="histTotalSpend" class="text-sm font-extrabold text-rose-700 dark:text-rose-400">₹0</div>
+        </div>
+        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-2.5 border border-blue-100 dark:border-blue-900/40">
+          <div class="text-[10px] font-semibold text-fkblue dark:text-blue-300">Net Profit</div>
+          <div id="histTotalProfit" class="text-sm font-extrabold text-fkblue dark:text-blue-400">₹0</div>
+        </div>
+      </div>
+
+      <div id="historyList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 3: SUMMARY & BACKUP -->
+    <section id="tab-summary" class="tab-panel space-y-4">
+
+      <!-- Overall KPIs -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Grand Total Income</div>
+          <div id="sumTotalIncome" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">₹0</div>
+          <div id="sumActiveDays" class="text-[10px] text-slate-400 mt-0.5">0 active days</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Grand Total Spend</div>
+          <div id="sumTotalSpend" class="text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">₹0</div>
+          <div id="sumFuelRatio" class="text-[10px] text-slate-400 mt-0.5">Fuel: 0% of income</div>
+        </div>
+        <div class="col-span-2 sm:col-span-1 bg-gradient-to-br from-fkblue to-blue-700 text-white rounded-2xl p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold text-blue-100">Total Net Profit</div>
+          <div id="sumNetProfit" class="text-xl font-extrabold mt-0.5">₹0</div>
+          <div id="sumTotalOrders" class="text-[10px] text-blue-100 mt-0.5">0 orders • Avg ₹0/order</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <h3 class="text-sm font-bold mb-2">Last 7 Active Days — Income vs Spend</h3>
+          <div class="relative h-64">
+            <canvas id="chartDailyTrend"></canvas>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <h3 class="text-sm font-bold mb-2">Category Spend Breakdown</h3>
+          <div class="relative h-64">
+            <canvas id="chartCategorySplit"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Table -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <h3 class="text-sm font-bold mb-2.5">Kis Category me Kitna Kharcha</h3>
+        <div id="categoryBreakdownTable" class="space-y-2"></div>
+      </div>
+
+      <!-- Export / Actions -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold">Export, Backup & WhatsApp Summary</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button id="btnCopySummary" type="button" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold text-xs flex items-center justify-center gap-2 transition">
+            <i data-lucide="message-circle" class="w-4 h-4"></i> Copy WhatsApp Summary
+          </button>
+          <button id="btnExportCSV" type="button" class="py-2.5 px-3 rounded-xl bg-fkblue hover:bg-fkdark active:scale-95 text-white font-semibold text-xs flex items-center justify-center gap-2 transition">
+            <i data-lucide="download" class="w-4 h-4"></i> Download CSV (Excel/Sheet)
+          </button>
+          <button id="btnOpenResetModal" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-900/30 text-rose-600 dark:text-rose-400 font-semibold text-xs flex items-center justify-center gap-2 transition">
+            <i data-lucide="trash-2" class="w-4 h-4"></i> Reset All Data
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-400">
+          Saara data aapke is device/browser me automatically save rehta hai. CSV download karke aap Google Sheet ya Excel me backup rakh sakte ho.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+    <div class="grid grid-cols-3">
+      <button type="button" data-tab="today" class="bottom-tab-btn py-2.5 flex flex-col items-center gap-0.5 text-fkblue dark:text-blue-400 font-bold">
+        <i data-lucide="calendar-check" class="w-5 h-5"></i>
+        <span class="text-[10px]">Aaj ki Entry</span>
+      </button>
+      <button type="button" data-tab="history" class="bottom-tab-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 font-medium">
+        <i data-lucide="list" class="w-5 h-5"></i>
+        <span class="text-[10px]">History</span>
+      </button>
+      <button type="button" data-tab="summary" class="bottom-tab-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 font-medium">
+        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        <span class="text-[10px]">Summary</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 max-w-sm w-full shadow-xl border border-slate-200 dark:border-slate-800">
+      <h3 class="text-base font-bold text-slate-900 dark:text-white">Saara data delete karein?</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+        Ye action undo nahi ho sakta. Pehle CSV download karke backup le lijiye.
+      </p>
+      <div class="flex gap-2 mt-4 justify-end">
+        <button id="btnCancelReset" type="button" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">Cancel</button>
+        <button id="btnConfirmReset" type="button" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700">Yes, Delete All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-2.5 rounded-full shadow-lg text-xs font-semibold">
+    <span id="toastMsg">Saved</span>
+    <button id="toastUndoBtn" type="button" class="hidden underline text-fkyellow dark:text-fkblue ml-1 font-bold">Undo</button>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'flipkart_delivery_tracker_v1';
+      const THEME_KEY = 'flipkart_delivery_theme_v1';
+
+      const CATEGORIES = [
+        { id: 'Petrol / CNG', label: 'Petrol / CNG', color: '#F59E0B', icon: 'fuel' },
+        { id: 'Food / Tea', label: 'Food / Tea', color: '#10B981', icon: 'utensils' },
+        { id: 'Bike Repair', label: 'Bike Repair', color: '#EF4444', icon: 'wrench' },
+        { id: 'Mobile / Data', label: 'Mobile / Data', color: '#3B82F6', icon: 'smartphone' },
+        { id: 'Challan / Parking', label: 'Challan / Parking', color: '#8B5CF6', icon: 'shield-alert' },
+        { id: 'Personal / Room', label: 'Personal / Room', color: '#EC4899', icon: 'home' },
+        { id: 'Other', label: 'Other', color: '#64748B', icon: 'tag' }
+      ];
+
+      let state = {
+        days: {} // { 'YYYY-MM-DD': { orders: 0, deliveryIncome: 0, incentive: 0, spends: [{ id, category, amount, note, time }] } }
+      };
+
+      let activeTab = 'today';
+      let activeDate = getTodayISO();
+      let selectedCategory = CATEGORIES[0].id;
+      let chartTrend = null;
+      let chartSplit = null;
+      let toastTimer = null;
+      let undoPayload = null;
+      let saveBadgeTimer = null;
+
+      function getTodayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function shiftDate(iso, delta) {
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + delta);
+        const yy = dt.getFullYear();
+        const mm = String(dt.getMonth() + 1).padStart(2, '0');
+        const dd = String(dt.getDate()).padStart(2, '0');
+        return `${yy}-${mm}-${dd}`;
+      }
+
+      function formatDisplayDate(iso) {
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', weekday: 'short' });
+      }
+
+      function formatShortDate(iso) {
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+      }
+
+      function formatINR(num) {
+        const val = Number(num) || 0;
+        const abs = Math.abs(val);
+        const formatted = abs.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        return (val < 0 ? '-₹' : '₹') + formatted;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && parsed.days) {
+              state = parsed;
+            }
+          }
+        } catch (e) {
+          // ignore storage errors
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // ignore storage errors
+        }
+      }
+
+      function loadTheme() {
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+        updateThemeIcon();
+      }
+
+      function updateThemeIcon() {
+        const icon = document.getElementById('themeIcon');
+        if (!icon) return;
+        const isDark = document.documentElement.classList.contains('dark');
+        icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function ensureDay(iso) {
+        if (!state.days[iso]) {
+          state.days[iso] = { orders: 0, deliveryIncome: 0, incentive: 0, spends: [] };
+        }
+        return state.days[iso];
+      }
+
+      function getDayTotals(day) {
+        if (!day) return { orders: 0, deliveryIncome: 0, incentive: 0, income: 0, spend: 0, profit: 0, spendCount: 0 };
+        const orders = Number(day.orders) || 0;
+        const deliveryIncome = Number(day.deliveryIncome) || 0;
+        const incentive = Number(day.incentive) || 0;
+        const income = deliveryIncome + incentive;
+        const spends = Array.isArray(day.spends) ? day.spends : [];
+        const spend = spends.reduce((acc, s) => acc + (Number(s.amount) || 0), 0);
+        return { orders, deliveryIncome, incentive, income, spend, profit: income - spend, spendCount: spends.length };
+      }
+
+      function isDayActive(day) {
+        const t = getDayTotals(day);
+        return t.orders > 0 || t.income > 0 || t.spend > 0 || t.spendCount > 0;
+      }
+
+      function showToast(msg, undoFn) {
+        const el = document.getElementById('toast');
+        const msgEl = document.getElementById('toastMsg');
+        const undoBtn = document.getElementById('toastUndoBtn');
+        msgEl.textContent = msg;
+        undoPayload = undoFn || null;
+        if (undoPayload) {
+          undoBtn.classList.remove('hidden');
+        } else {
+          undoBtn.classList.add('hidden');
+        }
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+          undoPayload = null;
+        }, undoPayload ? 4000 : 2200);
+      }
+
+      function flashSavedBadge() {
+        const b = document.getElementById('incomeSavedBadge');
+        b.classList.remove('hidden');
+        if (saveBadgeTimer) clearTimeout(saveBadgeTimer);
+        saveBadgeTimer = setTimeout(() => b.classList.add('hidden'), 1500);
+      }
+
+      function renderCategoryChips() {
+        const wrap = document.getElementById('categoryChips');
+        wrap.innerHTML = CATEGORIES.map(cat => {
+          const active = cat.id === selectedCategory;
+          const cls = active
+            ? 'bg-slate-900 dark:bg-fkblue text-white border-transparent shadow-sm'
+            : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700';
+          return `<button type="button" data-cat="${escapeHtml(cat.id)}" class="cat-chip px-3 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 active:scale-95 ${cls}">
+            <span class="w-2 h-2 rounded-full" style="background:${cat.color}"></span>
+            ${escapeHtml(cat.label)}
+          </button>`;
+        }).join('');
+      }
+
+      function renderToday() {
+        document.getElementById('activeDateInput').value = activeDate;
+        const day = state.days[activeDate];
+        const t = getDayTotals(day);
+
+        document.getElementById('kpiDayProfit').textContent = formatINR(t.profit);
+        const marginPct = t.income > 0 ? Math.round((t.profit / t.income) * 100) : 0;
+        document.getElementById('kpiDayMargin').textContent = t.income > 0 ? `${marginPct}% bachhat` : '0% bachhat';
+        document.getElementById('kpiDayIncome').textContent = formatINR(t.income);
+        document.getElementById('kpiDayIncomeBreak').textContent = `Base ${formatINR(t.deliveryIncome)} + Tip ${formatINR(t.incentive)}`;
+        document.getElementById('kpiDaySpend').textContent = formatINR(t.spend);
+        document.getElementById('kpiDaySpendCount').textContent = `${t.spendCount} ${t.spendCount === 1 ? 'entry' : 'entries'}`;
+        document.getElementById('kpiDayOrders').textContent = String(t.orders);
+        const perOrder = t.orders > 0 ? Math.round(t.income / t.orders) : 0;
+        document.getElementById('kpiDayPerOrder').textContent = `Avg ${formatINR(perOrder)} / order`;
+
+        // Sync inputs without stealing focus while typing
+        const elOrders = document.getElementById('inputOrders');
+        const elBase = document.getElementById('inputDeliveryIncome');
+        const elInc = document.getElementById('inputIncentive');
+        if (document.activeElement !== elOrders) elOrders.value = t.orders || '';
+        if (document.activeElement !== elBase) elBase.value = t.deliveryIncome || '';
+        if (document.activeElement !== elInc) elInc.value = t.incentive || '';
+
+        // Spend list
+        document.getElementById('todaySpendListTotal').textContent = formatINR(t.spend);
+        const listEl = document.getElementById('todaySpendList');
+        const spends = day && Array.isArray(day.spends) ? day.spends : [];
+        if (spends.length === 0) {
+          listEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Is din abhi koi spend entry nahi hai. Upar se amount dalke add karein!</div>`;
+        } else {
+          listEl.innerHTML = spends.slice().reverse().map(s => {
+            const meta = CATEGORIES.find(c => c.id === s.category) || CATEGORIES[CATEGORIES.length - 1];
+            return `<div class="py-2.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-white" style="background:${meta.color}">
+                  <i data-lucide="${meta.icon}" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold truncate">${escapeHtml(s.category)}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${s.note ? escapeHtml(s.note) : (s.time || '')}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-sm font-bold text-rose-600 dark:text-rose-400">${formatINR(s.amount)}</span>
+                <button type="button" data-del-id="${escapeHtml(s.id)}" class="btn-del-spend p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition" aria-label="Delete spend">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>`;
+          }).join('');
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function populateMonthFilter() {
+        const sel = document.getElementById('historyMonthFilter');
+        const current = sel.value;
+        const months = new Set();
+        Object.keys(state.days).forEach(iso => {
+          if (isDayActive(state.days[iso])) {
+            months.add(iso.slice(0, 7));
+          }
+        });
+        const sorted = Array.from(months).sort().reverse();
+        sel.innerHTML = `<option value="all">All Months</option>` + sorted.map(ym => {
+          const [y, m] = ym.split('-').map(Number);
+          const lbl = new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+          return `<option value="${ym}">${lbl}</option>`;
+        }).join('');
+        if (sorted.includes(current)) sel.value = current;
+      }
+
+      function renderHistory() {
+        populateMonthFilter();
+        const monthVal = document.getElementById('historyMonthFilter').value;
+        const query = (document.getElementById('historySearch').value || '').trim().toLowerCase();
+
+        const dates = Object.keys(state.days)
+          .filter(iso => isDayActive(state.days[iso]))
+          .filter(iso => monthVal === 'all' || iso.startsWith(monthVal))
+          .filter(iso => {
+            if (!query) return true;
+            if (iso.includes(query) || formatDisplayDate(iso).toLowerCase().includes(query)) return true;
+            const spends = state.days[iso].spends || [];
+            return spends.some(s => (s.category || '').toLowerCase().includes(query) || (s.note || '').toLowerCase().includes(query));
+          })
+          .sort()
+          .reverse();
+
+        let sumInc = 0, sumSp = 0;
+        const container = document.getElementById('historyList');
+        if (dates.length === 0) {
+          container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center text-sm text-slate-400 border border-slate-200/80 dark:border-slate-800">
+            Abhi koi entry nahi mili. "Aaj ki Entry" tab me apna pehla income ya spend add karein!
+          </div>`;
+        } else {
+          container.innerHTML = dates.map(iso => {
+            const t = getDayTotals(state.days[iso]);
+            sumInc += t.income;
+            sumSp += t.spend;
+            const profitColor = t.profit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+            return `<button type="button" data-open-date="${iso}" class="hist-row w-full text-left bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 hover:border-fkblue transition flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-sm font-bold">${formatDisplayDate(iso)}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap gap-x-2.5">
+                  <span>📦 ${t.orders} orders</span>
+                  <span class="text-emerald-600 dark:text-emerald-400">In: ${formatINR(t.income)}</span>
+                  <span class="text-rose-600 dark:text-rose-400">Sp: ${formatINR(t.spend)}</span>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-sm font-extrabold ${profitColor}">${formatINR(t.profit)}</div>
+                <div class="text-[10px] text-slate-400">Net Profit</div>
+              </div>
+            </button>`;
+          }).join('');
+        }
+
+        document.getElementById('histTotalIncome').textContent = formatINR(sumInc);
+        document.getElementById('histTotalSpend').textContent = formatINR(sumSp);
+        document.getElementById('histTotalProfit').textContent = formatINR(sumInc - sumSp);
+      }
+
+      function computeOverallStats() {
+        const activeDates = Object.keys(state.days).filter(iso => isDayActive(state.days[iso])).sort();
+        let totalOrders = 0, totalDelivery = 0, totalIncentive = 0, totalSpend = 0;
+        const catTotals = {};
+        CATEGORIES.forEach(c => { catTotals[c.id] = 0; });
+
+        activeDates.forEach(iso => {
+          const day = state.days[iso];
+          const t = getDayTotals(day);
+          totalOrders += t.orders;
+          totalDelivery += t.deliveryIncome;
+          totalIncentive += t.incentive;
+          totalSpend += t.spend;
+          (day.spends || []).forEach(s => {
+            const key = catTotals.hasOwnProperty(s.category) ? s.category : 'Other';
+            catTotals[key] += Number(s.amount) || 0;
+          });
+        });
+
+        const totalIncome = totalDelivery + totalIncentive;
+        const netProfit = totalIncome - totalSpend;
+        const fuelSpend = catTotals['Petrol / CNG'] || 0;
+
+        return { activeDates, totalOrders, totalDelivery, totalIncentive, totalIncome, totalSpend, netProfit, catTotals, fuelSpend };
+      }
+
+      function renderSummary() {
+        const s = computeOverallStats();
+        document.getElementById('sumTotalIncome').textContent = formatINR(s.totalIncome);
+        document.getElementById('sumActiveDays').textContent = `${s.activeDates.length} active ${s.activeDates.length === 1 ? 'day' : 'days'}`;
+        document.getElementById('sumTotalSpend').textContent = formatINR(s.totalSpend);
+        const fuelPct = s.totalIncome > 0 ? Math.round((s.fuelSpend / s.totalIncome) * 100) : 0;
+        document.getElementById('sumFuelRatio').textContent = `Fuel: ${fuelPct}% of income`;
+        document.getElementById('sumNetProfit').textContent = formatINR(s.netProfit);
+        const avgOrder = s.totalOrders > 0 ? Math.round(s.totalIncome / s.totalOrders) : 0;
+        document.getElementById('sumTotalOrders').textContent = `${s.totalOrders} orders • Avg ${formatINR(avgOrder)}/order`;
+
+        // Category breakdown table
+        const breakdownEl = document.getElementById('categoryBreakdownTable');
+        breakdownEl.innerHTML = CATEGORIES.map(cat => {
+          const amt = s.catTotals[cat.id] || 0;
+          const pct = s.totalSpend > 0 ? ((amt / s.totalSpend) * 100).toFixed(1) : '0.0';
+          return `<div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-semibold flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${cat.color}"></span>
+                ${escapeHtml(cat.label)}
+              </span>
+              <span class="font-bold">${formatINR(amt)} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${cat.color}"></div>
+            </div>
+          </div>`;
+        }).join('');
+
+        renderCharts(s);
+      }
+
+      function renderCharts(s) {
+        if (!window.Chart) return;
+        const isDark = document.documentElement.classList.contains('dark');
+        const textColor = isDark ? '#CBD5E1' : '#475569';
+        const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.12)';
+
+        // 1. Daily Trend (last 7 active days)
+        const last7 = s.activeDates.slice(-7);
+        const labels = last7.length ? last7.map(formatShortDate) : ['No Data'];
+        const incData = last7.length ? last7.map(iso => getDayTotals(state.days[iso]).income) : [0];
+        const spData = last7.length ? last7.map(iso => getDayTotals(state.days[iso]).spend) : [0];
+
+        if (chartTrend) chartTrend.destroy();
+        const ctx1 = document.getElementById('chartDailyTrend').getContext('2d');
+        chartTrend = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Income (₹)', data: incData, backgroundColor: '#10B981', borderRadius: 6 },
+              { label: 'Spend (₹)', data: spData, backgroundColor: '#F43F5E', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: textColor, boxWidth: 12, font: { size: 11 } } }
+            },
+            scales: {
+              x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } },
+              y: { ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor }, beginAtZero: true }
+            }
+          }
+        });
+
+        // 2. Category Split
+        const activeCats = CATEGORIES.filter(c => (s.catTotals[c.id] || 0) > 0);
+        const splitLabels = activeCats.length ? activeCats.map(c => c.label) : ['No Spend Yet'];
+        const splitVals = activeCats.length ? activeCats.map(c => s.catTotals[c.id]) : [1];
+        const splitColors = activeCats.length ? activeCats.map(c => c.color) : [isDark ? '#334155' : '#E2E8F0'];
+
+        if (chartSplit) chartSplit.destroy();
+        const ctx2 = document.getElementById('chartCategorySplit').getContext('2d');
+        chartSplit = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: splitLabels,
+            datasets: [{ data: splitVals, backgroundColor: splitColors, borderWidth: 0 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: function (ctx) {
+                    if (!activeCats.length) return 'No spends logged';
+                    return ` ${ctx.label}: ${formatINR(ctx.raw)}`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('tab-' + tab).classList.add('active');
+
+        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+          const isMatch = btn.dataset.tab === tab;
+          btn.classList.toggle('border-fkyellow', isMatch);
+          btn.classList.toggle('text-white', isMatch);
+          btn.classList.toggle('border-transparent', !isMatch);
+          btn.classList.toggle('text-blue-100', !isMatch);
+        });
+
+        document.querySelectorAll('.bottom-tab-btn').forEach(btn => {
+          const isMatch = btn.dataset.tab === tab;
+          btn.classList.toggle('text-fkblue', isMatch);
+          btn.classList.toggle('dark:text-blue-400', isMatch);
+          btn.classList.toggle('font-bold', isMatch);
+          btn.classList.toggle('text-slate-500', !isMatch);
+          btn.classList.toggle('dark:text-slate-400', !isMatch);
+          btn.classList.toggle('font-medium', !isMatch);
+        });
+
+        if (tab === 'today') renderToday();
+        if (tab === 'history') renderHistory();
+        if (tab === 'summary') renderSummary();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function copyWhatsAppSummary() {
+        const day = state.days[activeDate];
+        const t = getDayTotals(day);
+        const s = computeOverallStats();
+        const lines = [
+          `*Flipkart Delivery Report (${formatDisplayDate(activeDate)})*`,
+          `📦 Orders: ${t.orders}`,
+          `💰 Income: ${formatINR(t.income)} (Base ${formatINR(t.deliveryIncome)} + Tip ${formatINR(t.incentive)})`,
+          `💸 Spend: ${formatINR(t.spend)}`,
+          `✅ Net Profit: ${formatINR(t.profit)}`,
+          ``,
+          `*Overall Total (${s.activeDates.length} days):*`,
+          `Total Income: ${formatINR(s.totalIncome)} | Total Spend: ${formatINR(s.totalSpend)} | Net Profit: ${formatINR(s.netProfit)}`
+        ];
+        const text = lines.join('\n');
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('WhatsApp summary copied!')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('WhatsApp summary copied!');
+        } catch (e) {
+          showToast('Copy failed');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function exportCSV() {
+        const dates = Object.keys(state.days).filter(iso => isDayActive(state.days[iso])).sort();
+        if (dates.length === 0) {
+          showToast('Export ke liye pehle koi entry add karein');
+          return;
+        }
+        const rows = [['Date', 'Orders Delivered', 'Delivery Income', 'Incentive / Tip', 'Total Income', 'Total Spend', 'Daily Net Profit', 'Spend Details']];
+        dates.forEach(iso => {
+          const day = state.days[iso];
+          const t = getDayTotals(day);
+          const details = (day.spends || []).map(s => `${s.category}: ${s.amount}${s.note ? ' (' + s.note + ')' : ''}`).join(' | ');
+          rows.push([iso, t.orders, t.deliveryIncome, t.incentive, t.income, t.spend, t.profit, `"${details.replace(/"/g, '""')}"`]);
+        });
+        const csv = rows.map(r => r.join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `flipkart_delivery_${getTodayISO()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('CSV downloaded!');
+      }
+
+      function bindEvents() {
+        // Tab navigation
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Theme toggle
+        document.getElementById('btnThemeToggle').addEventListener('click', () => {
+          document.documentElement.classList.toggle('dark');
+          try {
+            localStorage.setItem(THEME_KEY, document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+          } catch (e) {}
+          updateThemeIcon();
+          if (activeTab === 'summary') renderCharts(computeOverallStats());
+        });
+
+        // Date controls
+        document.getElementById('activeDateInput').addEventListener('change', e => {
+          if (e.target.value) {
+            activeDate = e.target.value;
+            renderToday();
+          }
+        });
+        document.getElementById('btnPrevDay').addEventListener('click', () => {
+          activeDate = shiftDate(activeDate, -1);
+          renderToday();
+        });
+        document.getElementById('btnNextDay').addEventListener('click', () => {
+          activeDate = shiftDate(activeDate, 1);
+          renderToday();
+        });
+        document.getElementById('btnGoToday').addEventListener('click', () => {
+          activeDate = getTodayISO();
+          renderToday();
+        });
+
+        // Income auto-save inputs
+        document.getElementById('inputOrders').addEventListener('input', e => {
+          const day = ensureDay(activeDate);
+          day.orders = Math.max(0, parseInt(e.target.value, 10) || 0);
+          saveState();
+          renderToday();
+          flashSavedBadge();
+        });
+        document.getElementById('inputDeliveryIncome').addEventListener('input', e => {
+          const day = ensureDay(activeDate);
+          day.deliveryIncome = Math.max(0, parseFloat(e.target.value) || 0);
+          saveState();
+          renderToday();
+          flashSavedBadge();
+        });
+        document.getElementById('inputIncentive').addEventListener('input', e => {
+          const day = ensureDay(activeDate);
+          day.incentive = Math.max(0, parseFloat(e.target.value) || 0);
+          saveState();
+          renderToday();
+          flashSavedBadge();
+        });
+
+        // Order +/- steppers
+        document.querySelectorAll('.order-step').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const delta = parseInt(btn.dataset.step, 10);
+            const day = ensureDay(activeDate);
+            day.orders = Math.max(0, (Number(day.orders) || 0) + delta);
+            saveState();
+            renderToday();
+            flashSavedBadge();
+          });
+        });
+
+        // Quick-add income chips
+        document.querySelectorAll('.quick-add-income').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.target;
+            const addVal = parseFloat(btn.dataset.add) || 0;
+            const day = ensureDay(activeDate);
+            day[target] = (Number(day[target]) || 0) + addVal;
+            saveState();
+            renderToday();
+            flashSavedBadge();
+            showToast(`+₹${addVal} added`);
+          });
+        });
+
+        // Category chips delegation
+        document.getElementById('categoryChips').addEventListener('click', e => {
+          const btn = e.target.closest('.cat-chip');
+          if (!btn) return;
+          selectedCategory = btn.dataset.cat;
+          renderCategoryChips();
+        });
+
+        // Quick spend amount pills
+        document.querySelectorAll('.quick-spend-amt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('inputSpendAmount').value = btn.dataset.amt;
+            document.getElementById('inputSpendAmount').focus();
+          });
+        });
+
+        // Add spend
+        function submitSpend() {
+          const amtInput = document.getElementById('inputSpendAmount');
+          const noteInput = document.getElementById('inputSpendNote');
+          const amt = parseFloat(amtInput.value);
+          if (!amt || amt <= 0) {
+            amtInput.focus();
+            showToast('Pehle valid amount dalo');
+            return;
+          }
+          const day = ensureDay(activeDate);
+          const timeStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+          day.spends.push({
+            id: 'sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            category: selectedCategory,
+            amount: amt,
+            note: noteInput.value.trim(),
+            time: timeStr
+          });
+          amtInput.value = '';
+          noteInput.value = '';
+          saveState();
+          renderToday();
+          showToast(`${selectedCategory} ₹${amt} saved`);
+        }
+
+        document.getElementById('btnAddSpend').addEventListener('click', submitSpend);
+        document.getElementById('inputSpendAmount').addEventListener('keydown', e => {
+          if (e.key === 'Enter') submitSpend();
+        });
+        document.getElementById('inputSpendNote').addEventListener('keydown', e => {
+          if (e.key === 'Enter') submitSpend();
+        });
+
+        // Delete spend (delegation + Undo)
+        document.getElementById('todaySpendList').addEventListener('click', e => {
+          const btn = e.target.closest('.btn-del-spend');
+          if (!btn) return;
+          const id = btn.dataset.delId;
+          const day = state.days[activeDate];
+          if (!day) return;
+          const idx = day.spends.findIndex(s => s.id === id);
+          if (idx === -1) return;
+          const removed = day.spends.splice(idx, 1)[0];
+          const savedDate = activeDate;
+          saveState();
+          renderToday();
+          showToast(`Deleted ${removed.category} ₹${removed.amount}`, () => {
+            ensureDay(savedDate).spends.push(removed);
+            saveState();
+            renderToday();
+          });
+        });
+
+        // Undo button
+        document.getElementById('toastUndoBtn').addEventListener('click', () => {
+          if (typeof undoPayload === 'function') {
+            undoPayload();
+            undoPayload = null;
+          }
+          document.getElementById('toast').classList.add('hidden');
+          document.getElementById('toast').classList.remove('flex');
+        });
+
+        // History filters & open row
+        document.getElementById('historyMonthFilter').addEventListener('change', renderHistory);
+        document.getElementById('historySearch').addEventListener('input', renderHistory);
+        document.getElementById('historyList').addEventListener('click', e => {
+          const row = e.target.closest('.hist-row');
+          if (!row) return;
+          activeDate = row.dataset.openDate;
+          switchTab('today');
+        });
+
+        // Share / Export / Reset
+        document.getElementById('btnCopySummaryTop').addEventListener('click', copyWhatsAppSummary);
+        document.getElementById('btnCopySummary').addEventListener('click', copyWhatsAppSummary);
+        document.getElementById('btnExportCSV').addEventListener('click', exportCSV);
+
+        const resetModal = document.getElementById('resetModal');
+        document.getElementById('btnOpenResetModal').addEventListener('click', () => {
+          resetModal.classList.remove('hidden');
+          resetModal.classList.add('flex');
+        });
+        document.getElementById('btnCancelReset').addEventListener('click', () => {
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+        });
+        document.getElementById('btnConfirmReset').addEventListener('click', () => {
+          state = { days: {} };
+          saveState();
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+          renderToday();
+          renderHistory();
+          renderSummary();
+          showToast('All data cleared');
+        });
+      }
+
+      // Init
+      loadState();
+      loadTheme();
+      renderCategoryChips();
+      bindEvents();
+      renderToday();
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
