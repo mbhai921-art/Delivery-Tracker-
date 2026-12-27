@@ -1,4 +1,4 @@
-sw.jsconst CACHE_NAME = 'fk-tracker-v2';
+const CACHE_NAME = 'fk-tracker-v2';
 const ASSETS = [
   './',
   './index.html',
