@@ -59,7 +59,6 @@
       padding-bottom: 86px;
     }
 
-    /* Header */
     .app-header {
       background: linear-gradient(135deg, #1a66e5, #2b7cff);
       color: #fff;
@@ -265,6 +264,8 @@
     .stat-value.income { color: var(--green-dark); }
     .stat-value.spend { color: var(--red); }
     .stat-value.orders { color: var(--primary); }
+    .stat-value.cash { color: var(--cash); }
+    .stat-value.online { color: var(--online); }
 
     .stat-sub {
       font-size: 11.5px;
@@ -314,7 +315,7 @@
 
     /* Form Controls */
     .field {
-      margin-bottom: 14px;
+      margin-bottom: 13px;
     }
 
     .field:last-child {
@@ -387,7 +388,7 @@
       border: none;
       background: transparent;
       color: var(--text);
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       outline: none;
       width: 100%;
@@ -396,7 +397,7 @@
     .input-wrap input::placeholder {
       color: var(--muted);
       font-weight: 500;
-      opacity: 0.7;
+      opacity: 0.72;
     }
 
     .quick-row {
@@ -421,17 +422,12 @@
 
     body.dark .quick-chip.amber { color: #fcd34d; }
 
-    /* Payment Received Mode */
-    .payment-section {
-      border-top: 1px dashed var(--border);
-      padding-top: 14px;
-      margin-top: 14px;
-    }
-
+    /* Payment Received (Multiple Entries) */
     .mode-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 12px;
     }
 
     .mode-btn {
@@ -439,14 +435,14 @@
       background: var(--surface-soft);
       color: var(--text);
       border-radius: 13px;
-      padding: 10px 8px;
-      font-size: 13.5px;
-      font-weight: 700;
+      padding: 11px 10px;
+      font-size: 14px;
+      font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
       transition: all 0.15s ease;
     }
 
@@ -462,30 +458,43 @@
       color: var(--online);
     }
 
-    .mode-btn.active-both {
-      background: var(--both-bg);
-      border-color: var(--both);
-      color: var(--both);
-    }
-
-    .split-grid {
+    .pay-summary-strip {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 11px;
+      gap: 9px;
+      margin-bottom: 11px;
     }
 
-    .split-grid .input-wrap {
-      height: 44px;
-      padding: 0 11px;
+    .pay-mini {
+      border-radius: 13px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
     }
 
-    .split-grid .input-wrap input {
-      font-size: 15px;
+    .pay-mini.cash { background: var(--cash-bg); border-color: rgba(22, 163, 74, 0.3); }
+    .pay-mini.online { background: var(--online-bg); border-color: rgba(37, 99, 235, 0.3); }
+
+    .pay-mini .mini-lbl {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .pay-mini.cash .mini-lbl,
+    .pay-mini.cash .mini-val { color: var(--cash); }
+
+    .pay-mini.online .mini-lbl,
+    .pay-mini.online .mini-val { color: var(--online); }
+
+    .pay-mini .mini-val {
+      font-size: 19px;
+      font-weight: 800;
+      margin-top: 2px;
     }
 
     .pay-status {
-      margin-top: 10px;
+      margin-bottom: 12px;
       padding: 9px 12px;
       border-radius: 12px;
       font-size: 12.5px;
@@ -568,8 +577,8 @@
     .primary-btn.blue { background: var(--primary); }
     .primary-btn.green { background: #16a34a; }
 
-    /* Spend List */
-    .spend-item {
+    /* Entry Rows (Payments & Spends) */
+    .entry-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -578,41 +587,47 @@
       gap: 10px;
     }
 
-    .spend-item:last-child {
+    .entry-item:last-child {
       border-bottom: none;
       padding-bottom: 2px;
     }
 
-    .spend-left {
+    .entry-left {
       display: flex;
       align-items: center;
       gap: 10px;
       min-width: 0;
     }
 
-    .spend-info .cat-name {
+    .entry-info .entry-name {
       font-size: 14px;
       font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .spend-info .note {
+    .entry-info .note {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
-    .spend-right {
+    .entry-right {
       display: flex;
       align-items: center;
       gap: 10px;
       flex-shrink: 0;
     }
 
-    .spend-amt {
+    .entry-amt {
       font-size: 15px;
       font-weight: 800;
-      color: var(--red);
     }
+
+    .entry-amt.spend { color: var(--red); }
+    .entry-amt.cash { color: var(--cash); }
+    .entry-amt.online { color: var(--online); }
 
     .del-btn {
       width: 30px;
@@ -629,7 +644,7 @@
       text-align: center;
       color: var(--muted);
       font-size: 13px;
-      padding: 18px 8px;
+      padding: 16px 8px;
       line-height: 1.5;
     }
 
@@ -642,7 +657,6 @@
       border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
-      margin-left: 6px;
     }
 
     .pay-badge.cash { background: var(--cash-bg); color: var(--cash); }
@@ -671,6 +685,7 @@
       font-weight: 800;
       display: flex;
       align-items: center;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
@@ -808,7 +823,7 @@
       <div class="logo">F</div>
       <div>
         <h1>Flipkart Delivery Tracker</h1>
-        <p>Roz ka Income, Multiple Spends &amp; Profit</p>
+        <p>Roz ka Income, Payments &amp; Spends</p>
       </div>
     </div>
     <div class="header-actions">
@@ -861,6 +876,7 @@
         </div>
       </div>
 
+      <!-- INCOME & ORDERS -->
       <div class="card">
         <h2 class="card-title">
           <span class="title-icon green">₹</span>
@@ -901,43 +917,76 @@
             <button class="quick-chip amber" data-add-tip="100">+₹100</button>
           </div>
         </div>
+      </div>
 
-        <!-- NEW PAYMENT RECEIVED MODE -->
-        <div class="payment-section">
-          <div class="field-label">
-            <span>Payment Received Mode</span>
-            <span id="payModeHint">Cash / Online / Both</span>
-          </div>
-          <div class="mode-grid">
-            <button type="button" class="mode-btn" id="modeCashBtn">💵 Cash</button>
-            <button type="button" class="mode-btn" id="modeOnlineBtn">📱 Online</button>
-            <button type="button" class="mode-btn" id="modeBothBtn">🔀 Both</button>
-          </div>
+      <!-- MULTIPLE PAYMENT RECEIVED CARD -->
+      <div class="card">
+        <h2 class="card-title" style="justify-content:space-between;">
+          <span style="display:flex; align-items:center; gap:10px;">
+            <span class="title-icon green">💵</span>
+            Add Payment Received
+          </span>
+          <span id="dayPayTotal" style="color:var(--green-dark); font-size:15.5px;">₹0</span>
+        </h2>
 
-          <div class="split-grid" id="splitInputs" style="display:none;">
-            <div>
-              <div class="field-label"><span>Cash Received (₹)</span></div>
-              <div class="input-wrap">
-                <span class="prefix">₹</span>
-                <input type="number" id="cashAmtInput" min="0" inputmode="decimal" placeholder="0" />
-              </div>
-            </div>
-            <div>
-              <div class="field-label"><span>Online / UPI (₹)</span></div>
-              <div class="input-wrap">
-                <span class="prefix">₹</span>
-                <input type="number" id="onlineAmtInput" min="0" inputmode="decimal" placeholder="0" />
-              </div>
-            </div>
+        <div class="pay-summary-strip">
+          <div class="pay-mini cash">
+            <div class="mini-lbl">💵 Total Cash</div>
+            <div class="mini-val" id="dayCashTotal">₹0</div>
           </div>
+          <div class="pay-mini online">
+            <div class="mini-lbl">📱 Total Online</div>
+            <div class="mini-val" id="dayOnlineTotal">₹0</div>
+          </div>
+        </div>
 
-          <div class="pay-status" id="payStatusBox">
-            <span id="payStatusText">Mode select karein</span>
-            <span id="payStatusRight">₹0</span>
+        <div class="pay-status" id="payStatusBox">
+          <span id="payStatusText">Payment add karein</span>
+          <span id="payStatusRight">₹0 / ₹0</span>
+        </div>
+
+        <div class="mode-grid">
+          <button type="button" class="mode-btn active-cash" id="payTypeCashBtn">💵 Cash</button>
+          <button type="button" class="mode-btn" id="payTypeOnlineBtn">📱 Online / UPI</button>
+        </div>
+
+        <div class="field">
+          <div class="input-wrap">
+            <span class="prefix">₹</span>
+            <input type="number" id="payAmtInput" min="0" inputmode="decimal" placeholder="Payment amount dalo" />
           </div>
+        </div>
+
+        <div class="field">
+          <div class="input-wrap">
+            <input type="text" id="payNoteInput" placeholder="Note (optional: subah, PhonePe, order#)" />
+          </div>
+        </div>
+
+        <button class="primary-btn green" id="addPayBtn">+ Add Cash Payment</button>
+
+        <div class="quick-row" style="align-items:center; margin-top:10px;">
+          <span style="font-size:12px; color:var(--muted); font-weight:700;">Quick:</span>
+          <button class="quick-chip neutral" data-quick-pay="100">₹100</button>
+          <button class="quick-chip neutral" data-quick-pay="200">₹200</button>
+          <button class="quick-chip neutral" data-quick-pay="500">₹500</button>
+          <button class="quick-chip neutral" data-quick-pay="1000">₹1000</button>
         </div>
       </div>
 
+      <!-- PAYMENT LIST -->
+      <div class="card">
+        <h2 class="card-title" style="justify-content:space-between;">
+          <span style="display:flex; align-items:center; gap:10px;">
+            <span class="title-icon green">✓</span>
+            Is Din ke Payments
+          </span>
+          <span id="dayPayCount" style="color:var(--muted); font-size:13px;">0 entries</span>
+        </h2>
+        <div id="paymentList"></div>
+      </div>
+
+      <!-- ADD SPEND -->
       <div class="card">
         <h2 class="card-title">
           <span class="title-icon red">＋</span>
@@ -971,6 +1020,7 @@
         </div>
       </div>
 
+      <!-- SPEND LIST -->
       <div class="card">
         <h2 class="card-title" style="justify-content:space-between;">
           <span style="display:flex; align-items:center; gap:10px;">
@@ -1091,6 +1141,7 @@
       let activeTab = 'today';
       let activeDate = getTodayISO();
       let selectedCategory = CATEGORIES[0].id;
+      let selectedPayType = 'cash';
       let toastTimer = null;
       let undoPayload = null;
 
@@ -1106,6 +1157,12 @@
         if (!iso) return '';
         const [y, m, d] = iso.split('-');
         return `${d}/${m}/${y}`;
+      }
+
+      function formatTime(ts) {
+        if (!ts) return '';
+        const d = new Date(ts);
+        return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
       }
 
       function shiftDate(iso, delta) {
@@ -1130,17 +1187,29 @@
             orders: 0,
             baseIncome: 0,
             tip: 0,
-            paymentMode: 'none',
-            cashReceived: 0,
-            onlineReceived: 0,
+            payments: [],
             spends: []
           };
         }
         const day = state.days[iso];
         if (!Array.isArray(day.spends)) day.spends = [];
-        if (!day.paymentMode) day.paymentMode = 'none';
-        if (typeof day.cashReceived !== 'number') day.cashReceived = 0;
-        if (typeof day.onlineReceived !== 'number') day.onlineReceived = 0;
+        if (!Array.isArray(day.payments)) {
+          day.payments = [];
+          // Migrate legacy single-mode fields if present
+          const legacyInc = (Number(day.baseIncome) || 0) + (Number(day.tip) || 0);
+          if (day.paymentMode === 'cash' && legacyInc > 0) {
+            day.payments.push({ type: 'cash', amount: legacyInc, note: 'Migrated', time: Date.now() });
+          } else if (day.paymentMode === 'online' && legacyInc > 0) {
+            day.payments.push({ type: 'online', amount: legacyInc, note: 'Migrated', time: Date.now() });
+          } else if (day.paymentMode === 'both') {
+            if (Number(day.cashReceived) > 0) {
+              day.payments.push({ type: 'cash', amount: Number(day.cashReceived), note: 'Migrated', time: Date.now() });
+            }
+            if (Number(day.onlineReceived) > 0) {
+              day.payments.push({ type: 'online', amount: Number(day.onlineReceived), note: 'Migrated', time: Date.now() });
+            }
+          }
+        }
         return day;
       }
 
@@ -1151,17 +1220,21 @@
         const spend = (day.spends || []).reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
         const profit = income - spend;
         const orders = Number(day.orders) || 0;
+
         let cash = 0;
         let online = 0;
-        if (day.paymentMode === 'cash') {
-          cash = income;
-        } else if (day.paymentMode === 'online') {
-          online = income;
-        } else if (day.paymentMode === 'both') {
-          cash = Number(day.cashReceived) || 0;
-          online = Number(day.onlineReceived) || 0;
-        }
-        return { base, tip, income, spend, profit, orders, cash, online };
+        (day.payments || []).forEach((p) => {
+          const amt = Number(p.amount) || 0;
+          if (p.type === 'online') online += amt;
+          else cash += amt;
+        });
+        const totalReceived = cash + online;
+        let mode = 'none';
+        if (cash > 0 && online > 0) mode = 'both';
+        else if (cash > 0) mode = 'cash';
+        else if (online > 0) mode = 'online';
+
+        return { base, tip, income, spend, profit, orders, cash, online, totalReceived, mode };
       }
 
       function loadState() {
@@ -1202,6 +1275,27 @@
         }, 3200);
       }
 
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+      }
+
+      function renderPayTypeButtons() {
+        const cashBtn = document.getElementById('payTypeCashBtn');
+        const onlineBtn = document.getElementById('payTypeOnlineBtn');
+        const addBtn = document.getElementById('addPayBtn');
+        cashBtn.className = 'mode-btn' + (selectedPayType === 'cash' ? ' active-cash' : '');
+        onlineBtn.className = 'mode-btn' + (selectedPayType === 'online' ? ' active-online' : '');
+        if (selectedPayType === 'cash') {
+          addBtn.textContent = '+ Add Cash Payment';
+          addBtn.style.background = '#16a34a';
+        } else {
+          addBtn.textContent = '+ Add Online / UPI Payment';
+          addBtn.style.background = '#2563eb';
+        }
+      }
+
       function renderCategories() {
         const grid = document.getElementById('categoryGrid');
         grid.innerHTML = '';
@@ -1216,55 +1310,6 @@
           });
           grid.appendChild(btn);
         });
-      }
-
-      function updatePaymentUI(day, stats) {
-        const cashBtn = document.getElementById('modeCashBtn');
-        const onlineBtn = document.getElementById('modeOnlineBtn');
-        const bothBtn = document.getElementById('modeBothBtn');
-        const splitBox = document.getElementById('splitInputs');
-        const statusBox = document.getElementById('payStatusBox');
-        const statusText = document.getElementById('payStatusText');
-        const statusRight = document.getElementById('payStatusRight');
-
-        cashBtn.className = 'mode-btn' + (day.paymentMode === 'cash' ? ' active-cash' : '');
-        onlineBtn.className = 'mode-btn' + (day.paymentMode === 'online' ? ' active-online' : '');
-        bothBtn.className = 'mode-btn' + (day.paymentMode === 'both' ? ' active-both' : '');
-
-        splitBox.style.display = day.paymentMode === 'both' ? 'grid' : 'none';
-        statusBox.className = 'pay-status';
-
-        if (day.paymentMode === 'cash') {
-          statusBox.classList.add('ok');
-          statusText.textContent = 'Poori income Cash received';
-          statusRight.textContent = money(stats.income);
-        } else if (day.paymentMode === 'online') {
-          statusBox.classList.add('ok');
-          statusText.textContent = 'Poori income Online / UPI received';
-          statusRight.textContent = money(stats.income);
-        } else if (day.paymentMode === 'both') {
-          const totalRec = stats.cash + stats.online;
-          const diff = stats.income - totalRec;
-          if (stats.income === 0 && totalRec === 0) {
-            statusText.textContent = 'Cash aur Online amount dalein';
-            statusRight.textContent = '₹0';
-          } else if (diff === 0) {
-            statusBox.classList.add('ok');
-            statusText.textContent = `Match ✅ (Cash ${money(stats.cash)} + Online ${money(stats.online)})`;
-            statusRight.textContent = money(totalRec);
-          } else if (diff > 0) {
-            statusBox.classList.add('warn');
-            statusText.textContent = `Pending: ${money(diff)} baaki hai`;
-            statusRight.textContent = `${money(totalRec)} / ${money(stats.income)}`;
-          } else {
-            statusBox.classList.add('warn');
-            statusText.textContent = `Extra: ${money(Math.abs(diff))} zyada likha hai`;
-            statusRight.textContent = `${money(totalRec)} / ${money(stats.income)}`;
-          }
-        } else {
-          statusText.textContent = 'Upar Cash / Online / Both select karein';
-          statusRight.textContent = money(stats.income);
-        }
       }
 
       function renderToday() {
@@ -1297,15 +1342,78 @@
         if (document.activeElement !== document.getElementById('tipInput')) {
           document.getElementById('tipInput').value = day.tip ? day.tip : '';
         }
-        if (document.activeElement !== document.getElementById('cashAmtInput')) {
-          document.getElementById('cashAmtInput').value = day.cashReceived ? day.cashReceived : '';
-        }
-        if (document.activeElement !== document.getElementById('onlineAmtInput')) {
-          document.getElementById('onlineAmtInput').value = day.onlineReceived ? day.onlineReceived : '';
+
+        // Payment totals & status
+        document.getElementById('dayPayTotal').textContent = money(stats.totalReceived);
+        document.getElementById('dayCashTotal').textContent = money(stats.cash);
+        document.getElementById('dayOnlineTotal').textContent = money(stats.online);
+        document.getElementById('dayPayCount').textContent = `${day.payments.length} ${day.payments.length === 1 ? 'entry' : 'entries'}`;
+
+        const statusBox = document.getElementById('payStatusBox');
+        const statusText = document.getElementById('payStatusText');
+        const statusRight = document.getElementById('payStatusRight');
+        statusBox.className = 'pay-status';
+
+        const diff = stats.income - stats.totalReceived;
+        if (stats.income === 0 && stats.totalReceived === 0) {
+          statusText.textContent = 'Neeche se Cash ya Online payment add karein';
+          statusRight.textContent = '₹0';
+        } else if (diff === 0) {
+          statusBox.classList.add('ok');
+          statusText.textContent = 'Poora match ho gaya ✅';
+          statusRight.textContent = `${money(stats.totalReceived)} / ${money(stats.income)}`;
+        } else if (diff > 0) {
+          statusBox.classList.add('warn');
+          statusText.textContent = `Pending: ${money(diff)} baaki hai`;
+          statusRight.textContent = `${money(stats.totalReceived)} / ${money(stats.income)}`;
+        } else {
+          statusBox.classList.add('warn');
+          statusText.textContent = `Extra: ${money(Math.abs(diff))} zyada add hua`;
+          statusRight.textContent = `${money(stats.totalReceived)} / ${money(stats.income)}`;
         }
 
-        updatePaymentUI(day, stats);
+        // Payment List
+        const payList = document.getElementById('paymentList');
+        if (!day.payments.length) {
+          payList.innerHTML = `<div class="empty-msg">Is din abhi koi payment entry nahi hai. Upar se Cash ya Online amount dalke add karein!</div>`;
+        } else {
+          payList.innerHTML = '';
+          day.payments.forEach((p, idx) => {
+            const isOnline = p.type === 'online';
+            const badge = isOnline
+              ? `<span class="pay-badge online">📱 Online</span>`
+              : `<span class="pay-badge cash">💵 Cash</span>`;
+            const timeStr = p.time ? formatTime(p.time) : '';
+            const metaParts = [timeStr, p.note ? escapeHtml(p.note) : ''].filter(Boolean).join(' · ');
+            const row = document.createElement('div');
+            row.className = 'entry-item';
+            row.innerHTML = `
+              <div class="entry-left">
+                <div class="entry-info">
+                  <div class="entry-name">${badge}</div>
+                  ${metaParts ? `<div class="note">${metaParts}</div>` : ''}
+                </div>
+              </div>
+              <div class="entry-right">
+                <span class="entry-amt ${isOnline ? 'online' : 'cash'}">+${money(p.amount)}</span>
+                <button class="del-btn" aria-label="Delete payment">×</button>
+              </div>
+            `;
+            row.querySelector('.del-btn').addEventListener('click', () => {
+              const removed = day.payments.splice(idx, 1)[0];
+              saveState();
+              renderAll();
+              showToast('Payment deleted', () => {
+                day.payments.splice(idx, 0, removed);
+                saveState();
+                renderAll();
+              });
+            });
+            payList.appendChild(row);
+          });
+        }
 
+        // Spend List
         document.getElementById('daySpendTotal').textContent = money(stats.spend);
         const list = document.getElementById('spendList');
         if (!day.spends.length) {
@@ -1315,18 +1423,18 @@
           day.spends.forEach((s, idx) => {
             const catObj = CATEGORIES.find((c) => c.id === s.category) || CATEGORIES[CATEGORIES.length - 1];
             const row = document.createElement('div');
-            row.className = 'spend-item';
+            row.className = 'entry-item';
             row.innerHTML = `
-              <div class="spend-left">
+              <div class="entry-left">
                 <span class="cat-dot" style="background:${catObj.color}; width:11px; height:11px; flex-shrink:0;"></span>
-                <div class="spend-info">
-                  <div class="cat-name">${s.category}</div>
+                <div class="entry-info">
+                  <div class="entry-name">${s.category}</div>
                   ${s.note ? `<div class="note">${escapeHtml(s.note)}</div>` : ''}
                 </div>
               </div>
-              <div class="spend-right">
-                <span class="spend-amt">-${money(s.amount)}</span>
-                <button class="del-btn" aria-label="Delete">×</button>
+              <div class="entry-right">
+                <span class="entry-amt spend">-${money(s.amount)}</span>
+                <button class="del-btn" aria-label="Delete spend">×</button>
               </div>
             `;
             row.querySelector('.del-btn').addEventListener('click', () => {
@@ -1344,16 +1452,10 @@
         }
       }
 
-      function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, (ch) => ({
-          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[ch]));
-      }
-
-      function getPaymentBadge(day) {
-        if (day.paymentMode === 'cash') return `<span class="pay-badge cash">Cash</span>`;
-        if (day.paymentMode === 'online') return `<span class="pay-badge online">Online</span>`;
-        if (day.paymentMode === 'both') return `<span class="pay-badge both">Both</span>`;
+      function getPaymentBadge(mode) {
+        if (mode === 'cash') return `<span class="pay-badge cash">Cash</span>`;
+        if (mode === 'online') return `<span class="pay-badge online">Online</span>`;
+        if (mode === 'both') return `<span class="pay-badge both">Both</span>`;
         return '';
       }
 
@@ -1362,16 +1464,16 @@
         const q = (document.getElementById('historySearch').value || '').trim().toLowerCase();
         const keys = Object.keys(state.days)
           .filter((k) => {
-            const st = getDayStats(state.days[k]);
-            return st.income > 0 || st.spend > 0 || st.orders > 0;
+            const st = getDayStats(getDay(k));
+            return st.income > 0 || st.spend > 0 || st.orders > 0 || st.totalReceived > 0;
           })
           .sort((a, b) => (a < b ? 1 : -1));
 
         const filtered = keys.filter((k) => {
           if (!q) return true;
-          const d = state.days[k];
+          const st = getDayStats(getDay(k));
           const disp = formatDisplayDate(k).toLowerCase();
-          return k.includes(q) || disp.includes(q) || (d.paymentMode || '').toLowerCase().includes(q);
+          return k.includes(q) || disp.includes(q) || st.mode.includes(q);
         });
 
         if (!filtered.length) {
@@ -1381,23 +1483,23 @@
 
         list.innerHTML = '';
         filtered.forEach((iso) => {
-          const day = state.days[iso];
+          const day = getDay(iso);
           const st = getDayStats(day);
           const item = document.createElement('div');
           item.className = 'history-item';
-          const payText = day.paymentMode === 'both'
-            ? `Cash ${money(st.cash)} · Online ${money(st.online)}`
+          const payInfo = st.totalReceived > 0
+            ? `<span>Cash: ${money(st.cash)}</span><span>Online: ${money(st.online)}</span>`
             : '';
           item.innerHTML = `
             <div class="history-top">
-              <div class="history-date">${formatDisplayDate(iso)}${getPaymentBadge(day)}</div>
+              <div class="history-date">${formatDisplayDate(iso)} ${getPaymentBadge(st.mode)}</div>
               <div class="history-profit ${st.profit >= 0 ? 'pos' : 'neg'}">${money(st.profit)}</div>
             </div>
             <div class="history-meta">
               <span>Orders: ${st.orders}</span>
               <span>Income: ${money(st.income)}</span>
               <span>Spend: ${money(st.spend)}</span>
-              ${payText ? `<span>${payText}</span>` : ''}
+              ${payInfo}
             </div>
           `;
           item.addEventListener('click', () => {
@@ -1414,9 +1516,9 @@
         const catMap = {};
 
         Object.keys(state.days).forEach((iso) => {
-          const day = state.days[iso];
+          const day = getDay(iso);
           const st = getDayStats(day);
-          if (st.income > 0 || st.spend > 0 || st.orders > 0) activeDays++;
+          if (st.income > 0 || st.spend > 0 || st.orders > 0 || st.totalReceived > 0) activeDays++;
           totalInc += st.income;
           totalSpend += st.spend;
           totalOrders += st.orders;
@@ -1438,12 +1540,11 @@
         document.getElementById('sumProfitCard').classList.toggle('loss', totalProfit < 0);
         document.getElementById('sumAvgOrder').textContent = `Avg ${money(avgOrder)} / order`;
 
-        // Cash vs Online Breakdown
         const payEl = document.getElementById('paymentBreakdown');
         const totalRec = totalCash + totalOnline;
         const cashPct = totalRec > 0 ? Math.round((totalCash / totalRec) * 100) : 0;
         const onlinePct = totalRec > 0 ? Math.round((totalOnline / totalRec) * 100) : 0;
-        const unmarked = Math.max(0, totalInc - totalRec);
+        const pending = Math.max(0, totalInc - totalRec);
 
         payEl.innerHTML = `
           <div class="breakdown-row">
@@ -1454,10 +1555,9 @@
             <div class="breakdown-top"><span>📱 Online / UPI Received</span><span>${money(totalOnline)} (${onlinePct}%)</span></div>
             <div class="bar-track"><div class="bar-fill" style="width:${onlinePct}%; background:#2563eb;"></div></div>
           </div>
-          ${unmarked > 0 ? `<div class="stat-sub">Unmarked / Pending payment mode: <b>${money(unmarked)}</b></div>` : ''}
+          <div class="stat-sub">Total Received: <b>${money(totalRec)}</b>${pending > 0 ? ` · Pending: <b>${money(pending)}</b>` : ''}</div>
         `;
 
-        // Category Breakdown
         const catEl = document.getElementById('categoryBreakdown');
         const entries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
         if (!entries.length) {
@@ -1479,20 +1579,15 @@
       function buildWhatsAppText() {
         const day = getDay(activeDate);
         const st = getDayStats(day);
-        const modeLabel = day.paymentMode === 'cash'
-          ? `Cash (${money(st.cash)})`
-          : day.paymentMode === 'online'
-            ? `Online (${money(st.online)})`
-            : day.paymentMode === 'both'
-              ? `Cash ${money(st.cash)} + Online ${money(st.online)}`
-              : 'Not marked';
-
+        const pending = st.income - st.totalReceived;
         return [
           `📦 *Flipkart Delivery Summary*`,
           `📅 Date: ${formatDisplayDate(activeDate)}`,
           `• Orders: ${st.orders}`,
           `• Income: ${money(st.income)} (Base ${money(st.base)} + Tip ${money(st.tip)})`,
-          `• Payment Received: ${modeLabel}`,
+          `• Cash Received: ${money(st.cash)}`,
+          `• Online / UPI: ${money(st.online)}`,
+          `• Total Received: ${money(st.totalReceived)}${pending > 0 ? ` (Pending ${money(pending)})` : ''}`,
           `• Spend: ${money(st.spend)}`,
           `• *Net Profit: ${money(st.profit)}*`
         ].join('\n');
@@ -1512,25 +1607,28 @@
       }
 
       function exportCSV() {
-        const header = ['Date', 'Orders', 'Base Income', 'Incentive / Tip', 'Total Income', 'Payment Mode', 'Cash Received', 'Online Received', 'Total Spend', 'Net Profit', 'Spend Notes'];
+        const header = ['Date', 'Orders', 'Base Income', 'Incentive / Tip', 'Total Income', 'Cash Received', 'Online Received', 'Total Received', 'Pending', 'Total Spend', 'Net Profit', 'Payment Notes', 'Spend Notes'];
         const rows = [header];
         Object.keys(state.days).sort().forEach((iso) => {
-          const d = state.days[iso];
+          const d = getDay(iso);
           const st = getDayStats(d);
-          if (st.income === 0 && st.spend === 0 && st.orders === 0) return;
-          const notes = (d.spends || []).map((s) => `${s.category}: ${s.amount}${s.note ? ' (' + s.note + ')' : ''}`).join(' | ');
+          if (st.income === 0 && st.spend === 0 && st.orders === 0 && st.totalReceived === 0) return;
+          const pNotes = (d.payments || []).map((p) => `${p.type.toUpperCase()}: ${p.amount}${p.note ? ' (' + p.note + ')' : ''}`).join(' | ');
+          const sNotes = (d.spends || []).map((s) => `${s.category}: ${s.amount}${s.note ? ' (' + s.note + ')' : ''}`).join(' | ');
           rows.push([
             iso,
             st.orders,
             st.base,
             st.tip,
             st.income,
-            d.paymentMode,
             st.cash,
             st.online,
+            st.totalReceived,
+            Math.max(0, st.income - st.totalReceived),
             st.spend,
             st.profit,
-            `"${notes.replace(/"/g, '""')}"`
+            `"${pNotes.replace(/"/g, '""')}"`,
+            `"${sNotes.replace(/"/g, '""')}"`
           ]);
         });
         const csv = rows.map((r) => r.join(',')).join('\n');
@@ -1632,38 +1730,41 @@
           });
         });
 
-        // Payment Mode Buttons
-        document.getElementById('modeCashBtn').addEventListener('click', () => {
+        // Multiple Payment Received Events
+        document.getElementById('payTypeCashBtn').addEventListener('click', () => {
+          selectedPayType = 'cash';
+          renderPayTypeButtons();
+        });
+        document.getElementById('payTypeOnlineBtn').addEventListener('click', () => {
+          selectedPayType = 'online';
+          renderPayTypeButtons();
+        });
+        document.getElementById('addPayBtn').addEventListener('click', () => {
+          const amtInput = document.getElementById('payAmtInput');
+          const noteInput = document.getElementById('payNoteInput');
+          const amount = Number(amtInput.value) || 0;
+          if (amount <= 0) {
+            showToast('Pehle payment amount dalein');
+            return;
+          }
           const day = getDay(activeDate);
-          day.paymentMode = 'cash';
+          day.payments.unshift({
+            type: selectedPayType,
+            amount,
+            note: noteInput.value.trim(),
+            time: Date.now()
+          });
+          amtInput.value = '';
+          noteInput.value = '';
           saveState();
           renderAll();
+          showToast(selectedPayType === 'cash' ? 'Cash payment added!' : 'Online payment added!');
         });
-        document.getElementById('modeOnlineBtn').addEventListener('click', () => {
-          const day = getDay(activeDate);
-          day.paymentMode = 'online';
-          saveState();
-          renderAll();
-        });
-        document.getElementById('modeBothBtn').addEventListener('click', () => {
-          const day = getDay(activeDate);
-          day.paymentMode = 'both';
-          saveState();
-          renderAll();
-        });
-        document.getElementById('cashAmtInput').addEventListener('input', (e) => {
-          const day = getDay(activeDate);
-          day.paymentMode = 'both';
-          day.cashReceived = Math.max(0, Number(e.target.value) || 0);
-          saveState();
-          renderToday();
-        });
-        document.getElementById('onlineAmtInput').addEventListener('input', (e) => {
-          const day = getDay(activeDate);
-          day.paymentMode = 'both';
-          day.onlineReceived = Math.max(0, Number(e.target.value) || 0);
-          saveState();
-          renderToday();
+
+        document.querySelectorAll('[data-quick-pay]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.getElementById('payAmtInput').value = btn.dataset.quickPay;
+          });
         });
 
         // Spend add
@@ -1726,6 +1827,7 @@
         document.body.classList.add('dark');
         document.getElementById('themeBtn').textContent = '☀';
       }
+      renderPayTypeButtons();
       renderCategories();
       bindEvents();
       renderAll();
